@@ -11,7 +11,7 @@ Usage: uv run sp500_train.py
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.preprocessing import StandardScaler
 
 from sp500_prepare import (
@@ -23,19 +23,19 @@ from sp500_prepare import (
 # ---------------------------------------------------------------------------
 
 DIRECTION_PARAMS = dict(
-    n_estimators=200,
-    max_depth=4,
-    learning_rate=0.05,
-    subsample=0.8,
+    n_estimators=500,
+    max_depth=6,
     min_samples_leaf=20,
+    max_features="sqrt",
+    n_jobs=-1,
 )
 
 PCT_PARAMS = dict(
-    n_estimators=200,
-    max_depth=4,
-    learning_rate=0.05,
-    subsample=0.8,
+    n_estimators=500,
+    max_depth=6,
     min_samples_leaf=20,
+    max_features="sqrt",
+    n_jobs=-1,
 )
 
 # ---------------------------------------------------------------------------
@@ -69,7 +69,7 @@ def train_and_evaluate():
     pred_dir = np.zeros_like(y_test_dir)
     for d in range(FORECAST_HORIZON):
         print(f"  Day {d+1}...", end=" ", flush=True)
-        model = GradientBoostingClassifier(**DIRECTION_PARAMS, random_state=42)
+        model = RandomForestClassifier(**DIRECTION_PARAMS, random_state=42)
         model.fit(X_train_scaled, y_train_dir[:, d])
         pred_dir[:, d] = model.predict(X_test_scaled)
         train_acc = model.score(X_train_scaled, y_train_dir[:, d])
@@ -80,7 +80,7 @@ def train_and_evaluate():
     pred_pct = np.zeros_like(y_test_pct)
     for d in range(FORECAST_HORIZON):
         print(f"  Day {d+1}...", end=" ", flush=True)
-        model = GradientBoostingRegressor(**PCT_PARAMS, random_state=42)
+        model = RandomForestRegressor(**PCT_PARAMS, random_state=42)
         model.fit(X_train_scaled, y_train_pct[:, d])
         pred_pct[:, d] = model.predict(X_test_scaled)
         train_mae = np.mean(np.abs(model.predict(X_train_scaled) - y_train_pct[:, d]))
