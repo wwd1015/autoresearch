@@ -59,6 +59,12 @@ def train_and_evaluate():
     X_train = X_train.replace([np.inf, -np.inf], np.nan).fillna(0)
     X_test = X_test.replace([np.inf, -np.inf], np.nan).fillna(0)
 
+    # Exponential sample weights — recent data weighted more
+    n_train = len(X_train)
+    decay = 0.999  # half-life ~693 days
+    sample_weights = np.array([decay ** (n_train - 1 - i) for i in range(n_train)])
+    sample_weights /= sample_weights.sum() / n_train  # normalize to mean=1
+
     # Scale features
     scaler = StandardScaler()
     X_train_scaled = scaler.fit_transform(X_train)
@@ -70,7 +76,7 @@ def train_and_evaluate():
     for d in range(FORECAST_HORIZON):
         print(f"  Day {d+1}...", end=" ", flush=True)
         model = RandomForestClassifier(**DIRECTION_PARAMS, random_state=42)
-        model.fit(X_train_scaled, y_train_dir[:, d])
+        model.fit(X_train_scaled, y_train_dir[:, d], sample_weight=sample_weights)
         pred_dir[:, d] = model.predict(X_test_scaled)
         train_acc = model.score(X_train_scaled, y_train_dir[:, d])
         print(f"train_acc={train_acc:.4f}")
@@ -81,7 +87,7 @@ def train_and_evaluate():
     for d in range(FORECAST_HORIZON):
         print(f"  Day {d+1}...", end=" ", flush=True)
         model = RandomForestRegressor(**PCT_PARAMS, random_state=42)
-        model.fit(X_train_scaled, y_train_pct[:, d])
+        model.fit(X_train_scaled, y_train_pct[:, d], sample_weight=sample_weights)
         pred_pct[:, d] = model.predict(X_test_scaled)
         train_mae = np.mean(np.abs(model.predict(X_train_scaled) - y_train_pct[:, d]))
         print(f"train_mae={train_mae:.4f}%")
