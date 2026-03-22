@@ -23,18 +23,18 @@ from sp500_prepare import (
 # ---------------------------------------------------------------------------
 
 DIRECTION_PARAMS = dict(
-    n_estimators=500,
+    n_estimators=800,
     max_depth=6,
     min_samples_leaf=20,
-    max_features="sqrt",
+    max_features="log2",
     n_jobs=-1,
 )
 
 PCT_PARAMS = dict(
-    n_estimators=500,
+    n_estimators=800,
     max_depth=6,
     min_samples_leaf=20,
-    max_features="sqrt",
+    max_features="log2",
     n_jobs=-1,
 )
 
