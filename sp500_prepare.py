@@ -162,12 +162,70 @@ def fetch_oil() -> pd.Series:
     _save_cache("oil", series)
     return series
 
+def _fetch_series(ticker: str, cache_name: str, label: str) -> pd.Series:
+    """Generic helper to fetch a single Close series from Yahoo Finance."""
+    cached = _load_cache(cache_name)
+    if cached is not None:
+        print(f"  {label}: loaded from cache")
+        return cached
+    print(f"  {label}: downloading from Yahoo Finance...")
+    end = datetime.now()
+    start = end - timedelta(days=LOOKBACK_YEARS * 365)
+    df = yf.download(ticker, start=start.strftime("%Y-%m-%d"),
+                     end=end.strftime("%Y-%m-%d"), auto_adjust=True)
+    if isinstance(df.columns, pd.MultiIndex):
+        df.columns = df.columns.get_level_values(0)
+    series = df["Close"].squeeze()
+    series.index = pd.to_datetime(series.index)
+    series = series.sort_index()
+    _save_cache(cache_name, series)
+    return series
+
+# --- New data sources ---
+
+def fetch_sector_etfs() -> dict:
+    """Fetch major sector ETFs."""
+    sectors = {
+        "xlk": ("XLK", "Tech ETF"),
+        "xlf": ("XLF", "Financials ETF"),
+        "xle": ("XLE", "Energy ETF"),
+        "xlv": ("XLV", "Healthcare ETF"),
+        "xli": ("XLI", "Industrials ETF"),
+    }
+    result = {}
+    for key, (ticker, label) in sectors.items():
+        result[key] = _fetch_series(ticker, key, label)
+    return result
+
+def fetch_bitcoin() -> pd.Series:
+    """Fetch Bitcoin price (BTC-USD)."""
+    return _fetch_series("BTC-USD", "btc", "Bitcoin")
+
+def fetch_5y_treasury() -> pd.Series:
+    """Fetch 5-Year Treasury Yield (^FVX) for yield curve."""
+    return _fetch_series("^FVX", "fvx", "5Y Treasury")
+
+def fetch_eurusd() -> pd.Series:
+    """Fetch EUR/USD exchange rate."""
+    return _fetch_series("EURUSD=X", "eurusd", "EUR/USD")
+
+def fetch_smallcap() -> pd.Series:
+    """Fetch Russell 2000 (small cap) ETF for risk-on/risk-off."""
+    return _fetch_series("IWM", "iwm", "Small Cap (IWM)")
+
+def fetch_high_yield_bond() -> pd.Series:
+    """Fetch High Yield Bond ETF (HYG) for credit risk appetite."""
+    return _fetch_series("HYG", "hyg", "High Yield Bond (HYG)")
+
 # ---------------------------------------------------------------------------
 # Feature engineering
 # ---------------------------------------------------------------------------
 
 def build_features(sp500: pd.DataFrame, vix: pd.Series, tnx: pd.Series,
-                   dxy: pd.Series, gold: pd.Series, oil: pd.Series) -> pd.DataFrame:
+                   dxy: pd.Series, gold: pd.Series, oil: pd.Series,
+                   sectors: dict = None, btc: pd.Series = None,
+                   fvx: pd.Series = None, eurusd: pd.Series = None,
+                   iwm: pd.Series = None, hyg: pd.Series = None) -> pd.DataFrame:
     """Build feature matrix from raw data. Returns DataFrame with features aligned by date."""
     df = pd.DataFrame(index=sp500.index)
 
@@ -240,6 +298,49 @@ def build_features(sp500: pd.DataFrame, vix: pd.Series, tnx: pd.Series,
 
     df["oil"] = oil.reindex(df.index, method="ffill")
     df["oil_change_5d"] = df["oil"].pct_change(5)
+
+    # --- Sector ETFs (relative strength vs S&P 500) ---
+    if sectors:
+        for key, series in sectors.items():
+            s = series.reindex(df.index, method="ffill")
+            df[f"{key}_return_5d"] = s.pct_change(5)
+            df[f"{key}_relative"] = s.pct_change(5) - close.pct_change(5)
+
+    # --- Bitcoin (risk sentiment proxy) ---
+    if btc is not None:
+        b = btc.reindex(df.index, method="ffill")
+        df["btc_return_5d"] = b.pct_change(5)
+        df["btc_return_21d"] = b.pct_change(21)
+        df["btc_volatility_10d"] = b.pct_change().rolling(10).std()
+
+    # --- Yield curve spread (5Y - 10Y) ---
+    if fvx is not None:
+        fvx_s = fvx.reindex(df.index, method="ffill")
+        tnx_s = df["tnx"]
+        df["yield_curve_5_10"] = fvx_s - tnx_s
+        df["yield_curve_change_5d"] = df["yield_curve_5_10"].diff(5)
+
+    # --- EUR/USD (dollar strength from FX side) ---
+    if eurusd is not None:
+        eu = eurusd.reindex(df.index, method="ffill")
+        df["eurusd_return_5d"] = eu.pct_change(5)
+        df["eurusd_return_21d"] = eu.pct_change(21)
+
+    # --- Small cap vs large cap (risk-on/risk-off) ---
+    if iwm is not None:
+        iw = iwm.reindex(df.index, method="ffill")
+        df["smallcap_return_5d"] = iw.pct_change(5)
+        df["smallcap_vs_sp500"] = iw.pct_change(5) - close.pct_change(5)
+
+    # --- High yield bond spread proxy (credit risk) ---
+    if hyg is not None:
+        hy = hyg.reindex(df.index, method="ffill")
+        df["hyg_return_5d"] = hy.pct_change(5)
+        df["hyg_return_21d"] = hy.pct_change(21)
+
+    # --- Cross-feature interactions ---
+    df["rsi_x_vix"] = df.get("rsi_14", 0) * df.get("vix", 0) / 100
+    df["return_5d_x_volume"] = df.get("return_5d", 0) * df.get("volume_ratio", 0)
 
     return df
 
@@ -357,9 +458,17 @@ def load_all_data():
     dxy = fetch_dollar_index()
     gold = fetch_gold()
     oil = fetch_oil()
+    sectors = fetch_sector_etfs()
+    btc = fetch_bitcoin()
+    fvx = fetch_5y_treasury()
+    eurusd = fetch_eurusd()
+    iwm = fetch_smallcap()
+    hyg = fetch_high_yield_bond()
 
     print("\nBuilding features...")
-    features = build_features(sp500, vix, tnx, dxy, gold, oil)
+    features = build_features(sp500, vix, tnx, dxy, gold, oil,
+                              sectors=sectors, btc=btc, fvx=fvx,
+                              eurusd=eurusd, iwm=iwm, hyg=hyg)
 
     print("Building targets...")
     targets = build_targets(sp500)
