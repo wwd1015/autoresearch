@@ -111,7 +111,7 @@ def train_and_evaluate():
         print(f"  Day {d+1}...", end=" ", flush=True)
         model = RandomForestRegressor(**PCT_PARAMS, random_state=42)
         model.fit(X_train_scaled, y_train_pct[:, d], sample_weight=sample_weights)
-        pred_pct[:, d] = model.predict(X_test_scaled) * 0.8  # shrinkage
+        pred_pct[:, d] = model.predict(X_test_scaled) * 0.7  # shrinkage
         train_mae = np.mean(np.abs(model.predict(X_train_scaled) - y_train_pct[:, d]))
         print(f"train_mae={train_mae:.4f}%")
 
