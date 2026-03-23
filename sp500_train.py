@@ -88,10 +88,9 @@ def train_and_evaluate():
     X_train = X_train[top_features]
     X_test = X_test[top_features]
 
-    # Scale features
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
+    # RF is scale-invariant, use raw features
+    X_train_scaled = X_train.values
+    X_test_scaled = X_test.values
 
     # Train one model per forecast day for direction
     print("\nTraining direction models...")
