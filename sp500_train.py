@@ -61,6 +61,21 @@ def train_and_evaluate():
     X_train = X_train.replace([np.inf, -np.inf], np.nan).fillna(0)
     X_test = X_test.replace([np.inf, -np.inf], np.nan).fillna(0)
 
+    # Add targeted interaction features to expand the pool
+    for df in [X_train, X_test]:
+        # Short-term momentum diverging from long-term (mean-reversion setup)
+        df["momentum_divergence"] = df["return_5d"] * (df["return_5d"] - df["return_21d"])
+        # Sector rotation signal: tech leadership vs energy
+        df["tech_energy_rotation"] = df["xlk_relative"] - df["xle_relative"]
+        # Double volatility regime indicator
+        df["vix_vol_product"] = df["vix"] * df["volatility_21d"]
+        # Risk asset co-movement: BTC and SPY both trending together
+        df["btc_sp500_comovement"] = df["btc_return_5d"] * df["return_5d"]
+        # Rate fear × vol fear
+        df["yield_vix_fear"] = df["yield_curve_5_10"] * df["vix"]
+        # Risk-on breadth: small caps leading large caps during rally
+        df["smallcap_breadth"] = df["smallcap_vs_sp500"] * df["return_5d"]
+
     # Exponential sample weights — recent data weighted more
     n_train = len(X_train)
     decay = 0.999
