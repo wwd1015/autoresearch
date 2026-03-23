@@ -38,6 +38,8 @@ PCT_PARAMS = dict(
     n_jobs=-1,
 )
 
+TOP_K_FEATURES = 30  # Select top features by importance
+
 # ---------------------------------------------------------------------------
 # Training
 # ---------------------------------------------------------------------------
@@ -64,6 +66,24 @@ def train_and_evaluate():
     decay = 0.999  # half-life ~693 days
     sample_weights = np.array([decay ** (n_train - 1 - i) for i in range(n_train)])
     sample_weights /= sample_weights.sum() / n_train  # normalize to mean=1
+
+    # Feature selection: train a quick RF to rank features by importance
+    print("\nSelecting top features...")
+    selector = RandomForestClassifier(
+        n_estimators=200, max_depth=6, max_features="log2",
+        n_jobs=-1, random_state=42
+    )
+    # Use mid-horizon direction (day 4) as proxy target for feature selection
+    selector.fit(X_train, y_train_dir[:, 3], sample_weight=sample_weights)
+    importances = selector.feature_importances_
+    top_idx = np.argsort(importances)[::-1][:TOP_K_FEATURES]
+    top_features = X_train.columns[top_idx]
+    print(f"  Selected {TOP_K_FEATURES} features from {len(X_train.columns)}:")
+    for i, feat in enumerate(top_features):
+        print(f"    {i+1:2d}. {feat} ({importances[top_idx[i]]:.4f})")
+
+    X_train = X_train[top_features]
+    X_test = X_test[top_features]
 
     # Scale features
     scaler = StandardScaler()
