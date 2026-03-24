@@ -32,7 +32,7 @@ DIRECTION_PARAMS = dict(
 
 PCT_PARAMS = dict(
     n_estimators=800,
-    max_depth=6,
+    max_depth=7,
     min_samples_leaf=22,
     max_features="sqrt",
     n_jobs=-1,
