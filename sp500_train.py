@@ -34,7 +34,7 @@ PCT_PARAMS = dict(
     n_estimators=800,
     max_depth=6,
     min_samples_leaf=22,
-    max_features="log2",
+    max_features="sqrt",
     n_jobs=-1,
 )
 
