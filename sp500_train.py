@@ -25,9 +25,9 @@ from sp500_prepare import (
 DIRECTION_PARAMS = dict(
     n_estimators=800,
     max_depth=6,
-    min_samples_leaf=20,
+    min_samples_leaf=22,
     max_features="sqrt",
-    n_jobs=-1,
+    n_jobs=1,
 )
 
 PCT_PARAMS = dict(
@@ -35,7 +35,7 @@ PCT_PARAMS = dict(
     max_depth=6,
     min_samples_leaf=20,
     max_features="log2",
-    n_jobs=-1,
+    n_jobs=1,
 )
 
 TOP_K_FEATURES = 30
@@ -88,7 +88,7 @@ def train_and_evaluate():
     for d in range(FORECAST_HORIZON):
         selector = RandomForestClassifier(
             n_estimators=100, max_depth=6, max_features="log2",
-            n_jobs=-1, random_state=42
+            n_jobs=1, random_state=42
         )
         selector.fit(X_train, y_train_dir[:, d], sample_weight=sample_weights)
         avg_importances += selector.feature_importances_
