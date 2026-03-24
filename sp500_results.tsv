@@ -1,0 +1,151 @@
+commit	combined_score	direction_accuracy	status	description
+10af452	0.536543	0.547235	keep	baseline: gradient boosting, 35 features
+5928dbc	0.545124	0.555300	keep	RandomForest 500 trees depth 6
+cbf1251	0.546062	0.556452	keep	exponential sample weighting decay=0.999
+70ca95c	0.538863	0.549539	discard	ensemble RF+GB probability averaging
+67c9b38	0.537757	0.548387	discard	stronger decay 0.997 + depth 8 min_leaf 15
+c293dd0	0.543392	0.554147	discard	feature selection top 20 by RF importance
+5807174	0.542633	0.552995	discard	1000 trees depth 4 min_leaf 30
+4018563	0.542819	0.552995	discard	ExtraTrees 500 depth 6
+71cfae4	0.528983	0.539171	discard	PyTorch MLP 128h x 3 layers dropout 0.3
+92c1725	0.546062	0.556452	discard	calibrated threshold per day (no improvement)
+211dcb9	0.547229	0.557604	keep	800 trees max_features=log2
+7716b62	0.542538	0.552995	discard	per-day hyperparams near/far
+f3359c8	0.546867	0.557604	discard	train on last 3 years only
+2f83bfd	0.546054	0.556452	discard	1200 trees
+d903f32	0.546805	0.557604	discard	RF direction + GB pct regression
+6ff902d	0.543771	0.554147	discard	multi-seed ensemble 3 seeds avg probs
+4b1d550	0.542622	0.552995	keep	new baseline with 58 features (added sectors BTC yield curve EURUSD IWM HYG)
+121817e	0.546947	0.557604	keep	feature selection top 30 from 58 by RF importance
+d4f0632	0.543552	0.554147	discard	top 25 features + depth 7
+d56e87a	0.552702	0.563364	keep	aggregate feature importances across all 7 days for selection
+ec6bcf8	0.545827	0.556452	discard	top 35 features (too many, noise returns)
+00501de	0.550132	0.561060	discard	top 20 features (too few, 30 is sweet spot)
+d2104d4	0.542333	0.552995	discard	predict_proba threshold 0.48 (hurts a lot)
+8180895	0.550413	0.561060	discard	1200 trees with 30 selected features
+d228b82	0.542282	0.552995	discard	min_samples_leaf=10 (overfits)
+b3cd4c7	0.508363	0.521889	discard	HistGradientBoosting dir+pct (terrible)
+17ff5cd	0.551572	0.562212	discard	multi-seed ensemble 3 seeds with feature selection
+9fccef0	0.551173	0.562212	discard	decay 0.998 (slightly worse pct MAE)
+ada5d82	0.552926	0.563364	discard	shrink pct predictions by 0.8 to reduce MAE
+e33dc49	0.553017	0.563364	discard	shrinkage 0.7
+80d536b	0.553093	0.563364	discard	shrinkage 0.6
+277248a	0.553150	0.563364	discard	shrinkage 0.5
+43e13d4	0.553185	0.563364	discard	shrinkage 0.4
+cd8df86	0.553203	0.563364	keep	shrinkage 0.3
+668ba7d	0.553199	0.563364	discard	shrinkage 0.1 (slightly past optimum)
+906f6b1	0.539378	0.549539	discard	class_weight=balanced (hurts a lot)
+1e15395	0.554355	0.564516	keep	max_features=sqrt for direction models
+da17eb4	0.554355	0.564516	discard	sqrt for pct too (no difference)
+fb7806f	0.549747	0.559908	discard	max_features=0.5 direction (too many)
+f94e3e4	0.542835	0.552995	discard	ExtraTreesClassifier for direction
+820e243	0.553203	0.563364	discard	two-stage pct-as-feature for direction
+f486d9d	0.543987	0.554147	discard	per-day feature selection (overfits)
+5a7f86f	0.544017	0.554147	discard	regression importances in feature selection
+d9ffb38	0.547443	0.557604	discard	depth=5 direction (too shallow)
+ddf2c38	0.552051	0.562212	discard	depth=7 direction (too deep)
+ec4325d	0.548595	0.558756	discard	leaf=30 direction (too regularized)
+21206f0	0.546284	0.556452	discard	multi-seed feature selection (worse ranking)
+9348216	0.552051	0.562212	discard	ensemble RF(sqrt)+RF(log2) direction
+061f3e4	0.549747	0.559908	discard	max_features=None direction (correlated trees)
+1193bd3	0.546291	0.556452	discard	max_features=3 direction (too few)
+f3f4fce	0.548595	0.558756	discard	criterion=entropy direction
+3a38be1	0.552051	0.562212	discard	bootstrap=False direction
+31e204b	0.552051	0.562212	discard	random_state=0 direction
+9399be1	0.549720	0.559908	discard	rolling z-score features (added noise)
+4e5e7fe	0.548595	0.558756	discard	RF+GB ensemble direction (GB hurts)
+b9e1f9b	0.552051	0.562212	discard	max_features=6 direction
+020cae8	0.554355	0.564516	discard	max_features=5 (same as sqrt)
+51412cb	0.553203	0.563364	discard	max_features=4 direction
+1874436	0.549743	0.559908	discard	28 features
+f82d489	0.549757	0.559908	discard	32 features
+dce3df7	0.549747	0.559908	discard	max_samples=0.8 direction
+7acee36	0.546314	0.556452	discard	no sample weights for final models
+f07518c	0.542835	0.552995	discard	multi-output direction (hurts per-day opt)
+c53fd6c	0.554367	0.564516	discard	per-day shrinkage 0.5→0.2
+aac9eaf	0.554369	0.564516	keep	tighter shrinkage 0.4→0.16
+4d27b9c	0.554366	0.564516	discard	shrinkage 0.3→0.12 (past optimum)
+4467987	0.550942	0.561060	discard	train last 5 years only
+791ac4f	0.549761	0.559908	discard	leaf=15 direction
+c03cf0a	0.547457	0.557604	discard	200 estimators in selector (worse ranking)
+b1a6270	0.542842	0.552995	discard	selector max_features=sqrt (much worse)
+0c4542c	0.554370	0.564516	discard	log return pct targets (negligible gain, more complex)
+e08f060	0.554355	0.564516	discard	d2d pct targets then cumulate
+482276e	0.549761	0.559908	discard	min_samples_split=50 direction
+be82ec0	0.550913	0.561060	discard	max_leaf_nodes=100 direction
+e477a02	0.547456	0.557604	discard	RF+AdaBoost ensemble direction
+3db528c	0.554369	0.564516	keep	remove StandardScaler (simplification, RF is scale-invariant)
+e99474a	0.550902	0.561060	discard	decay=0.9985
+1e1ce5c	0.550913	0.561060	discard	RF+LogReg ensemble direction
+853359d	0.548540	0.558756	discard	15 features depth 8
+9c19e12	0.548610	0.558756	discard	40 features depth 5
+c7fc3b5	0.547453	0.557604	discard	permutation importance feature selection
+fa61aff	0.546306	0.556452	discard	unweighted feature selection
+fbaabde	0.549754	0.559908	discard	selector depth=4
+80191d0	0.543993	0.554147	discard	selector depth=8 (overfits)
+b53300e	0.545152	0.555300	discard	noise injection to training features
+c3a55d9	0.542848	0.552995	discard	magnitude-weighted direction training
+a07d123	0.545165	0.555300	discard	TS-validated feature selection (80% train)
+175a82f	0.549758	0.559908	discard	correlation-filtered feature selection threshold=0.85
+94fb7af	0.555529	0.565668	keep	add 6 interaction features (momentum_divergence, tech_energy_rotation, vix_vol_product, btc_sp500_comovement, yield_vix_fear, smallcap_breadth)
+3210857	0.543991	0.554147	discard	6 more macro interactions (gold_vix, oil_vix, gold_tnx, sector spreads) — too many, hurt
+aeb2b7b	0.550931	0.561060	discard	TOP_K=32 with 64-feature pool (30 is still better)
+6a3a610	0.547464	0.557604	discard	chain direction models with OOB proba (compounds noise)
+45fe582	0.539403	0.549539	discard	calendar events (near_opex, quarter_end, year_end) — hurt badly
+4e0e333	0.548622	0.558756	discard	k-means regime (K=5) one-hot appended after selection
+95f7831	0.550915	0.561060	discard	defensive_energy_rotation sector spread (displaced useful feature)
+b329a52	0.553247	0.563364	discard	mutual information feature selection (RF-ranked still better)
+6e3e9e1	0.540591	0.550691	discard	recency-focused selector decay=0.995 (over-indexes recent data)
+846d9a6	0.552094	0.562212	discard	intraday position features (close_position, close_position_5d) selected but displace better ones
+9933efc	0.552070	0.562212	discard	OBV features (not selected, still shifted rankings negatively)
+cbf5c14	0.550920	0.561060	discard	Lasso logistic regression for feature selection (RF importance still better)
+6e42919	0.548618	0.558756	discard	hyg_vix_stress interaction (not selected, shifted rankings)
+3384975	0.547475	0.557604	discard	clean 60-feature pool (unused interactions help calibrate rankings!)
+33dc04a	0.519808	0.529954	discard	SVM RBF direction model (much worse than RF)
+7c848bb	0.549784	0.559908	discard	MIN importance aggregation (avg is better than min)
+3ea59f6	0.552059	0.562212	discard	near-term weighted selection day1=7x (equal weighting better)
+4adc6fe	0.548608	0.558756	discard	tnx_vix_fear selected but displaces 2 better features
+edd61a9	0.549767	0.559908	discard	selector 150 trees (100 is still better)
+4df58db	0.550931	0.561060	discard	multi-depth selector ensemble depths 4/6/8 (single depth=6 still better)
+303f8ae	0.495615	0.505760	discard	GradientBoostingClassifier direction (terrible, RF is far superior)
+9bf8597	0.553226	0.563364	discard	VWAP + stochastic (not selected, shifted rankings)
+3272c73	0.542857	0.552995	discard	all 64 features no selection depth=4 leaf=40 heavy regularization
+199d91d	0.554193	0.564516	discard	Ridge regression pct alpha=1.0 (higher MAE than RF+shrinkage)
+b971772	0.554175	0.564516	discard	Ridge pct alpha=10.0 (still higher MAE than RF+shrinkage)
+fa153c4	0.544020	0.554147	discard	feature selector on overall 7-day cumulative trend (wrong target)
+229d6ba	0.554387	0.564516	discard	separate pct feature selection (regressor importances), higher MAE
+be46494	0.547477	0.557604	discard	replace 4 unused interactions with OHLCV features (disrupts calibration)
+4b9d712	0.554371	0.564516	discard	min_impurity_decrease=0.0001 direction (no improvement)
+23a00a2	0.554317	0.564516	discard	GradientBoostingRegressor pct (worse MAE than RF+shrinkage)
+dd63ef0	0.554304	0.564516	discard	|pct| regression + direction sign (sign errors compound MAE)
+ff2b78b	0.554360	0.564516	discard	confidence-weighted pct shrinkage (over-shrinks uncertain predictions)
+54ae84d	0.554400	0.564516	discard	PCT criterion=absolute_error (worse MAE than squared_error)
+8a0c563	0.554384	0.564516	discard	pct 34-feature (top-30 + anchors), anchors don't help magnitude
+e936227	0.554367	0.564516	discard	PCT depth=4 (shallower pct, worse MAE)
+8bf9691	0.554380	0.564516	discard	PCT depth=8 (deeper pct, no improvement)
+dcf8460	0.554373	0.564516	discard	PCT no sample weights (uniform weights hurt MAE)
+a1e51ba	0.548622	0.558756	discard	VIX-deweighted sample weights (calm focus hurts direction acc)
+51c6ada	0.547475	0.557604	discard	VIX-upweighted sample weights (hurts direction acc)
+a1e51ba	0.548622	0.558756	discard	VIX-deweighted sample weights (calm focus hurts direction acc)
+339c318	0.548619	0.558756	discard	TOP_K=29 (removing rank-30 feature hurts)
+45a9ae0	0.548603	0.558756	discard	TOP_K=31 (adding rank-31 also hurts, 30 is uniquely optimal)
+ec9c305	0.553219	0.563364	discard	Direction n_estimators=700 (800 is better)
+7f46ab9	0.554371	0.564516	discard	Direction n_estimators=900 (800 remains best)
+52a44d5	0.555523	0.565668	discard	leaf=22 (dir_acc improved to 0.5657 but pct noise offsets)
+b1316a8	0.549762	0.559908	discard	Direction leaf=18 (less regularization hurts)
+5ac0b6c	0.547475	0.557604	discard	selector depth=5 (too shallow, 6 is best)
+536349e	0.554371	0.564516	discard	shrinkage 0.42→0.17 (higher range hurts MAE)
+ee43a50	0.554370	0.564516	discard	shrinkage 0.38→0.15 (lower range also hurts MAE)
+01720d0	0.554371	0.564516	discard	selector n_jobs=1 (main models still non-deterministic)
+a23358b	0.554371	0.564516	discard	n_jobs=1 deterministic (true baseline=0.554371, original 0.555529 was lucky n_jobs run)
+2cb06b7	0.554371	0.564516	discard	day_of_week + month seasonality (not selected, no improvement)
+20ab37b	0.547443	0.557604	discard	gold×oil commodity interaction (displaced better features)
+198880e	0.554371	0.564516	discard	clip pct to ±2.5efore shrinkage (RF rarely exceeds this, no effect)
+dce2a7d	0.555523	0.565668	keep	leaf=22 direction n_jobs=1 deterministic — true improvement over baseline 0.554371
+f366ace	0.552067	0.562212	discard	leaf=21 direction (22 is better)
+dd83779	0.555523	0.565668	discard	leaf=23 direction (same as leaf=22, no improvement)
+51ace9b	0.555526	0.565668	keep	leaf=22 for pct models too (pct MAE 1.0145→1.0143)
+0eb8dad	0.555526	0.565668	keep	restore n_jobs=-1 with leaf=22 (stable score, faster execution)
+02e8e05	0.553221	0.563364	discard	direction n_estimators=900 with leaf=22 (800 remains best)
+303369d	0.555532	0.565668	keep	pct max_features=sqrt with leaf=22 (MAE 1.0143→1.0136, new best)
+e731bfd	0.555534	0.565668	keep	pct max_depth=7 with leaf=22+sqrt (pct MAE 1.0136→1.0134, final best)

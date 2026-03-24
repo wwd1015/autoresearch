@@ -1,0 +1,111 @@
+
+Fetching data...
+  S&P 500: loaded from cache
+  VIX: loaded from cache
+  10Y Treasury: loaded from cache
+  US Dollar Index: loaded from cache
+  Gold: loaded from cache
+  Oil: loaded from cache
+  Tech ETF: loaded from cache
+  Financials ETF: loaded from cache
+  Energy ETF: loaded from cache
+  Healthcare ETF: loaded from cache
+  Industrials ETF: loaded from cache
+  Bitcoin: loaded from cache
+  5Y Treasury: loaded from cache
+  EUR/USD: loaded from cache
+  Small Cap (IWM): loaded from cache
+  High Yield Bond (HYG): loaded from cache
+
+Building features...
+Building targets...
+Splitting train/test...
+
+Dataset ready:
+  Features:    58 columns
+  Train:       2181 days (2017-01-09 to 2025-09-11)
+  Test:        124 days (2025-09-12 to 2026-03-11)
+  Forecast:    7 days ahead
+
+Selecting top features (aggregated across all days)...
+  Selected 30 features from 64:
+     1. gold (0.0289)
+     2. oil (0.0256)
+     3. tnx (0.0238)
+     4. yield_vix_fear (0.0206)
+     5. xlk_relative (0.0205)
+     6. dxy_change_5d (0.0204)
+     7. btc_return_21d (0.0203)
+     8. xlv_relative (0.0194)
+     9. xle_relative (0.0191)
+    10. volume_change (0.0189)
+    11. macd_signal (0.0189)
+    12. macd (0.0189)
+    13. yield_curve_5_10 (0.0186)
+    14. smallcap_vs_sp500 (0.0182)
+    15. xle_return_5d (0.0181)
+    16. xlv_return_5d (0.0177)
+    17. xlf_relative (0.0175)
+    18. tnx_change_5d (0.0173)
+    19. dxy (0.0171)
+    20. volume_ratio (0.0171)
+    21. tech_energy_rotation (0.0169)
+    22. btc_return_5d (0.0168)
+    23. return_1d (0.0167)
+    24. yield_curve_change_5d (0.0164)
+    25. btc_volatility_10d (0.0163)
+    26. xli_relative (0.0158)
+    27. eurusd_return_21d (0.0157)
+    28. macd_hist (0.0157)
+    29. gold_change_5d (0.0156)
+    30. ma_ratio_100 (0.0155)
+
+Training direction models...
+  Day 1... train_acc=0.6800
+  Day 2... train_acc=0.6749
+  Day 3... train_acc=0.6832
+  Day 4... train_acc=0.6657
+  Day 5... train_acc=0.6740
+  Day 6... train_acc=0.6717
+  Day 7... train_acc=0.6570
+
+Training % change models...
+  Day 1... train_mae=0.7182%
+  Day 2... train_mae=0.9728%
+  Day 3... train_mae=1.1726%
+  Day 4... train_mae=1.3123%
+  Day 5... train_mae=1.4315%
+  Day 6... train_mae=1.5325%
+  Day 7... train_mae=1.6136%
+
+---
+combined_score:         0.555534
+avg_direction_accuracy: 0.565668
+avg_pct_mae:            1.0134
+direction_accuracy_per_day:
+  day_1: 0.5565
+  day_2: 0.5887
+  day_3: 0.5565
+  day_4: 0.5968
+  day_5: 0.5806
+  day_6: 0.5403
+  day_7: 0.5403
+pct_mae_per_day:
+  day_1: 0.5679
+  day_2: 0.8116
+  day_3: 0.9683
+  day_4: 1.0692
+  day_5: 1.1599
+  day_6: 1.2351
+  day_7: 1.2817
+---
+
+Sample forecast from 2026-03-11 (close: $6,775.80):
+  Day 1: UP ^  +0.04%  ($6,778.41)
+  Day 2: DOWN v  +0.00%  ($6,776.00)
+  Day 3: UP ^  +0.07%  ($6,780.59)
+  Day 4: UP ^  +0.14%  ($6,785.35)
+  Day 5: UP ^  +0.18%  ($6,787.93)
+  Day 6: UP ^  +0.17%  ($6,787.55)
+  Day 7: UP ^  +0.18%  ($6,787.86)
+  => Trend: Bullish (6/7 up), +0.18% over 7 days
